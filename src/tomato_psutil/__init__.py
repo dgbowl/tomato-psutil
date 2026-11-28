@@ -31,32 +31,32 @@ class DriverInterface(ModelInterface):
 
 class Component(ModelComponent):
     @property
-    def _mem_total(self):
+    def mem_total(self):
         return psutil.virtual_memory().total
 
     @property
-    def _mem_avail(self):
+    def mem_avail(self):
         return psutil.virtual_memory().available
 
     @property
-    def _mem_usage(self):
+    def mem_usage(self):
         return psutil.virtual_memory().percent
 
     @property
-    def _cpu_usage(self):
+    def cpu_usage(self):
         return psutil.cpu_percent(interval=None)
 
     @property
-    def _cpu_freq(self):
+    def cpu_freq(self):
         return psutil.cpu_freq().current
 
     @property
-    def _cpu_count(self):
+    def cpu_count(self):
         return psutil.cpu_count()
 
     def __init__(self, driver, name, **kwargs):
         super().__init__(driver, name, **kwargs)
-        _ = self._cpu_usage
+        _ = self.cpu_usage
 
     def attrs(self, **kwargs):
         return {
@@ -74,23 +74,19 @@ class Component(ModelComponent):
     def do_measure(self, **kwargs) -> None:
         data_vars = {}
         if self.task is None or self.task.technique_name in {"mem_info", "all_info"}:
-            data_vars["mem_total"] = (["uts"], [self._mem_total], {"units": "bytes"})
-            data_vars["mem_avail"] = (["uts"], [self._mem_avail], {"units": "bytes"})
-            data_vars["mem_usage"] = (["uts"], [self._mem_usage], {"units": "percent"})
+            data_vars["mem_total"] = (["uts"], [self.mem_total], {"units": "bytes"})
+            data_vars["mem_avail"] = (["uts"], [self.mem_avail], {"units": "bytes"})
+            data_vars["mem_usage"] = (["uts"], [self.mem_usage], {"units": "percent"})
         if self.task is None or self.task.technique_name in {"cpu_info", "all_info"}:
-            data_vars["cpu_count"] = (["uts"], [self._cpu_count])
-            data_vars["cpu_freq"] = (["uts"], [self._cpu_freq], {"units": "MHz"})
-            data_vars["cpu_usage"] = (["uts"], [self._cpu_usage], {"units": "percent"})
+            data_vars["cpu_count"] = (["uts"], [self.cpu_count])
+            data_vars["cpu_freq"] = (["uts"], [self.cpu_freq], {"units": "MHz"})
+            data_vars["cpu_usage"] = (["uts"], [self.cpu_usage], {"units": "percent"})
 
         uts = datetime.now(UTC).timestamp()
         self.last_data = xr.Dataset(
             data_vars=data_vars,
             coords={"uts": (["uts"], [uts])},
         )
-
-    def get_attr(self, attr: str, **kwargs):
-        if hasattr(self, f"_{attr}"):
-            return getattr(self, f"_{attr}")
 
     @coerce_val
     def set_attr(self, attr: str, val: Val, **kwargs):
