@@ -44,7 +44,7 @@ def test_get_attr():
     assert isinstance(ret.data, int) and ret.data > 1e6
 
 
-def test_task_random():
+def test_task():
     interface = DriverInterface()
     interface.cmp_register(name=NAME, **KWARGS)
     task = Task(
