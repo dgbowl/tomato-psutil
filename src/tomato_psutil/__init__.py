@@ -8,10 +8,7 @@ from tomato.driverinterface_3_0 import (
     ModelComponent,
     ModelInterface,
     Settings,
-    Task,
 )
-from tomato.driverinterface_3_0.decorators import coerce_val
-from tomato.driverinterface_3_0.types import Val
 
 logger = logging.getLogger(__name__)
 
