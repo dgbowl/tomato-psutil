@@ -94,6 +94,3 @@ class Component(ModelComponent):
 
     def capabilities(self, **kwargs):
         return {"mem_info", "cpu_info", "all_info"}
-
-    def quit(self, **kwargs):
-        pass
