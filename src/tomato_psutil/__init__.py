@@ -86,9 +86,5 @@ class Component(ModelComponent):
             coords={"uts": (["uts"], [uts])},
         )
 
-    @coerce_val
-    def set_attr(self, attr: str, val: Val, **kwargs):
-        pass
-
     def capabilities(self, **kwargs):
         return {"mem_info", "cpu_info", "all_info"}
