@@ -1,8 +1,9 @@
 import time
 
 import pytest
+from tomato.driverinterface_3_0 import Task
 
-from tomato_psutil import DriverInterface, Task
+from tomato_psutil import DriverInterface
 
 KWARGS = {"address": None, "channel": None}
 NAME = "psutil"
