@@ -8,10 +8,7 @@ from tomato.driverinterface_3_0 import (
     ModelComponent,
     ModelInterface,
     Settings,
-    Task,
 )
-from tomato.driverinterface_3_0.decorators import coerce_val
-from tomato.driverinterface_3_0.types import Val
 
 logger = logging.getLogger(__name__)
 
@@ -68,16 +65,14 @@ class Component(ModelComponent):
             "cpu_usage": Attr(type=float, status=True, units="percent"),
         }
 
-    def prepare_task(self, task: Task, **kwargs: dict) -> None:
-        self.task = task
-
     def do_measure(self, **kwargs) -> None:
         data_vars = {}
-        if self.task is None or self.task.technique_name in {"mem_info", "all_info"}:
+        task = self.running_task
+        if task is None or task.technique_name in {"mem_info", "all_info"}:
             data_vars["mem_total"] = (["uts"], [self.mem_total], {"units": "bytes"})
             data_vars["mem_avail"] = (["uts"], [self.mem_avail], {"units": "bytes"})
             data_vars["mem_usage"] = (["uts"], [self.mem_usage], {"units": "percent"})
-        if self.task is None or self.task.technique_name in {"cpu_info", "all_info"}:
+        if task is None or task.technique_name in {"cpu_info", "all_info"}:
             data_vars["cpu_count"] = (["uts"], [self.cpu_count])
             data_vars["cpu_freq"] = (["uts"], [self.cpu_freq], {"units": "MHz"})
             data_vars["cpu_usage"] = (["uts"], [self.cpu_usage], {"units": "percent"})
@@ -87,10 +82,6 @@ class Component(ModelComponent):
             data_vars=data_vars,
             coords={"uts": (["uts"], [uts])},
         )
-
-    @coerce_val
-    def set_attr(self, attr: str, val: Val, **kwargs):
-        pass
 
     def capabilities(self, **kwargs):
         return {"mem_info", "cpu_info", "all_info"}
